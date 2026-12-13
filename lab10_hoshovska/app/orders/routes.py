@@ -4,6 +4,7 @@ from flask_mail import Message
 from ..extensions import db, mail
 from ..models import Cart, Order, OrderItem, Product
 from ..forms import CheckoutForm
+
 orders_bp = Blueprint("orders", __name__)
 
 def send_order_email(order):
@@ -22,10 +23,18 @@ def send_order_email(order):
 def checkout():
     cart = Cart.query.filter_by(user_id=current_user.id).first()
     if not cart or not cart.items:
-        flash("Кошик порожній", "warning"); return redirect(url_for("products.catalog"))
+        flash("Ваш кошик порожній. Додайте товари перед оформленням.", "warning")
+        return redirect(url_for("products.catalog"))
+
     form = CheckoutForm()
     total = sum(float(i.product.price) * i.quantity for i in cart.items)
+
     if form.validate_on_submit():
+        unavailable = [f"{i.product.name} (доступно {i.product.stock}, у кошику {i.quantity})"
+                       for i in cart.items if i.quantity > i.product.stock or not i.product.is_active]
+        if unavailable:
+            flash("Неможливо оформити замовлення: " + "; ".join(unavailable), "danger")
+            return redirect(url_for("cart.view"))
         order = Order(user_id=current_user.id, total=total, status="new")
         db.session.add(order); db.session.flush()
         for item in cart.items:
@@ -38,6 +47,7 @@ def checkout():
         send_order_email(order)
         flash(f"Замовлення #{order.id} успішно оформлено!", "success")
         return redirect(url_for("orders.history"))
+
     return render_template("orders/checkout.html", form=form, cart=cart, total=total)
 
 @orders_bp.route("/history")

@@ -70,12 +70,27 @@ def test_api_404(client):
     assert r.status_code == 404
 
 
-def test_api_create(client):
+def test_api_create_requires_admin(client):
+    r = client.post("/api/products", json={"name": "Pixel", "slug": "pixel", "price": 599})
+    assert r.status_code in (302, 401)
+
+
+def test_api_create_as_admin(client, app):
+    with app.app_context():
+        admin = User(username="admin", email="admin@example.com", is_admin=True)
+        admin.set_password("StrongPass123")
+        db.session.add(admin); db.session.commit()
+    client.post("/auth/login", data={"email": "admin@example.com", "password": "StrongPass123"})
     r = client.post("/api/products", json={"name": "Pixel", "slug": "pixel", "price": 599})
     assert r.status_code == 201
     assert r.get_json()["name"] == "Pixel"
 
 
-def test_api_create_validation(client):
+def test_api_create_validation_as_admin(client, app):
+    with app.app_context():
+        admin = User(username="admin", email="admin@example.com", is_admin=True)
+        admin.set_password("StrongPass123")
+        db.session.add(admin); db.session.commit()
+    client.post("/auth/login", data={"email": "admin@example.com", "password": "StrongPass123"})
     r = client.post("/api/products", json={"name": "Broken"})
     assert r.status_code == 400

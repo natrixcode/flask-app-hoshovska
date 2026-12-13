@@ -1,20 +1,47 @@
 {% extends "base.html" %}{% block title %}Оформлення{% endblock %}{% block content %}
-<h1>Оформлення замовлення</h1>
-<div class="panel narrow">
-  <form method="POST">
-    {{ form.hidden_tag() }}
-    <div class="field">
-      {{ form.address.label }}
-      {{ form.address(class="control", rows=3) }}
-      {% for e in form.address.errors %}<div class="errors">{{ e }}</div>{% endfor %}
-    </div>
-    <div class="field">
-      {{ form.phone.label }}
-      {{ form.phone(class="control", placeholder="+380...") }}
-      {% for e in form.phone.errors %}<div class="errors">{{ e }}</div>{% endfor %}
-    </div>
-    <div class="price" style="margin:18px 0">До сплати: {{ "%.2f"|format(total) }} ₴</div>
-    <button class="button success full">Підтвердити замовлення</button>
-  </form>
+<div class="heading">
+  <div>
+    <div class="eyebrow">Крок 2 з 2</div>
+    <h1>Оформлення замовлення</h1>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start;">
+  <div class="panel">
+    <form method="POST">
+      {{ form.hidden_tag() }}
+
+      <div class="field">
+        {{ form.address.label }}
+        {{ form.address(class="control", rows=3, placeholder="Місто, вулиця, будинок, квартира") }}
+        {% for e in form.address.errors %}
+          <div style="color: var(--danger); font-size: 13px; margin-top: 4px;">{{ e }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="field">
+        {{ form.phone.label }}
+        {{ form.phone(class="control", placeholder="+380 (99) 123-45-67") }}
+        {% for e in form.phone.errors %}
+          <div style="color: var(--danger); font-size: 13px; margin-top: 4px;">{{ e }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="price" style="margin: 24px 0; font-size: 28px;">До сплати: {{ "%.2f"|format(total) }} ₴</div>
+      <button class="button success full" style="padding: 14px; font-size: 16px;">Підтвердити замовлення</button>
+    </form>
+  </div>
+
+  <div class="panel" style="background: #f9fafb;">
+    <h3 style="margin-bottom: 16px; font-size: 16px;">Ваше замовлення</h3>
+    <ul style="list-style: none; padding: 0;">
+      {% for item in cart.items %}
+      <li style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+        <span>{{ item.product.name }} <span class="muted">× {{ item.quantity }}</span></span>
+        <strong>{{ "%.2f"|format(item.product.price * item.quantity) }} ₴</strong>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
 </div>
 {% endblock %}

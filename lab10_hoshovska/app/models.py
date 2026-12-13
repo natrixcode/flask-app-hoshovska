@@ -11,6 +11,7 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(256), nullable=False)
     is_admin = db.Column(db.Boolean, default=False)
+    is_active = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     orders = db.relationship("Order", back_populates="user", cascade="all, delete-orphan")
     reviews = db.relationship("Review", back_populates="user", cascade="all, delete-orphan")
@@ -106,7 +107,7 @@ class Review(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     user = db.relationship("User", back_populates="reviews")
     product = db.relationship("Product", back_populates="reviews")
-
+    moderation_status = db.Column(db.String(20), nullable=False, default="pending", server_default="pending", index=True)
 
 class Wishlist(db.Model):
     __tablename__ = "wishlists"
@@ -117,3 +118,16 @@ class Wishlist(db.Model):
     user = db.relationship("User", backref="wishlist")
     product = db.relationship("Product")
     __table_args__ = (db.UniqueConstraint("user_id", "product_id", name="uq_wishlist"),)
+
+
+class OrderStatusHistory(db.Model):
+    __tablename__ = "order_status_history"
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, db.ForeignKey("orders.id"), nullable=False, index=True)
+    old_status = db.Column(db.String(32), nullable=False)
+    new_status = db.Column(db.String(32), nullable=False)
+    changed_by_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    note = db.Column(db.String(255))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    order = db.relationship("Order", backref=db.backref("status_history", lazy="dynamic", cascade="all, delete-orphan"))
+    changed_by = db.relationship("User")

@@ -1,65 +1,25 @@
-{% extends "base.html" %}{% block title %}Каталог{% endblock %}{% block content %}
-<div class="heading">
-  <div>
-    <div class="eyebrow">Каталог</div>
-    <h1>Товари магазину</h1>
-  </div>
-</div>
-
-<form method="GET" class="search-row">
-  <input name="q" value="{{ q }}" class="control" placeholder="Пошук товарів...">
-  <select name="category" class="control">
-    <option value="">Усі категорії</option>
-    {% for c in categories %}
-      <option value="{{ c.slug }}" {% if c.slug == current_cat %}selected{% endif %}>{{ c.name }}</option>
-    {% endfor %}
-  </select>
-  <select name="sort" class="control">
-    <option value="new" {% if sort == 'new' %}selected{% endif %}>Нові</option>
-    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Дешевші</option>
-    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Дорожчі</option>
-  </select>
-  <button class="button">Фільтр</button>
+{% extends "base.html" %}{% block title %}Каталог товарів{% endblock %}{% block content %}
+<section class="catalog-hero">
+  <div><div class="eyebrow">ВІДКРИВАЙТЕ НОВЕ</div><h1>Знайдіть те, що шукаєте</h1><p class="muted">Продуманий вибір товарів — в одному місці.</p></div>
+  <div class="hero-mark" aria-hidden="true">✦</div>
+</section>
+<form method="GET" class="search-row filters" id="catalog-filters">
+  <input name="q" value="{{ q }}" class="control" placeholder="⌕  Пошук товарів..." aria-label="Пошук товарів">
+  <select name="category" class="control" aria-label="Категорія"><option value="">Усі категорії</option>{% for c in categories %}<option value="{{ c.slug }}" {% if c.slug == current_cat %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+  <select name="sort" class="control" aria-label="Сортування"><option value="new" {% if sort == 'new' %}selected{% endif %}>Спочатку нові</option><option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Ціна: за зростанням</option><option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Ціна: за спаданням</option><option value="name" {% if sort == 'name' %}selected{% endif %}>За назвою</option></select>
+  <select name="availability" class="control" aria-label="Наявність"><option value="">Будь-яка наявність</option><option value="in_stock" {% if availability == 'in_stock' %}selected{% endif %}>Є в наявності</option><option value="out_of_stock" {% if availability == 'out_of_stock' %}selected{% endif %}>Немає в наявності</option></select>
+  <input name="min_price" value="{{ min_price }}" class="control price-filter" type="number" min="0" step="0.01" placeholder="Ціна від" aria-label="Мінімальна ціна">
+  <input name="max_price" value="{{ max_price }}" class="control price-filter" type="number" min="0" step="0.01" placeholder="Ціна до" aria-label="Максимальна ціна">
+  <button class="button" type="submit">Застосувати</button>
+  {% if q or current_cat or availability or min_price or max_price or sort != 'new' %}<a class="button secondary" href="{{ url_for('products.catalog') }}">Скинути</a>{% endif %}
 </form>
-
-{% if products %}
-<div class="grid">
-  {% for p in products %}
-  <article class="card">
-    {% if p.image_filename %}
-      <img src="{{ url_for('static', filename='uploads/products/' + p.image_filename) }}" class="thumb" alt="{{ p.name }}">
-    {% else %}
-      <div class="placeholder">Немає фото</div>
-    {% endif %}
-    <h2><a href="{{ url_for('products.detail', slug=p.slug) }}">{{ p.name }}</a></h2>
-    <div class="price">{{ "%.2f"|format(p.price) }} ₴</div>
-    <div class="card-actions">
-      <button class="button success small" onclick="addToCartAjax({{ p.id }})">До кошика</button>
-      <form method="POST" action="{{ url_for('wishlist.toggle', product_id=p.id) }}">
-        <button class="button secondary small">{% if p.id in wishlist_ids %}❤{% else %}♡{% endif %}</button>
-      </form>
-    </div>
-  </article>
-  {% endfor %}
-</div>
-
-{% if pagination.pages > 1 %}
-<ul class="pagination">
-  {% for num in pagination.iter_pages() %}
-    {% if num %}
-      <li class="{% if num == pagination.page %}active{% endif %}">
-        <a href="?page={{ num }}&q={{ q }}&category={{ current_cat or '' }}&sort={{ sort }}">{{ num }}</a>
-      </li>
-    {% else %}
-      <li class="disabled"><span>…</span></li>
-    {% endif %}
-  {% endfor %}
-</ul>
-{% endif %}
-
-{% else %}
-<div class="panel" style="text-align:center">
-  <p class="muted">Товарів не знайдено.</p>
-</div>
-{% endif %}
+<div class="catalog-meta"><span class="muted">Знайдено товарів: <strong>{{ pagination.total }}</strong></span><span class="muted">Сторінка {{ pagination.page }} з {{ pagination.pages or 1 }}</span></div>
+{% if products %}<div class="grid">{% for p in products %}<article class="card">
+  <a class="product-image-link" href="{{ url_for('products.detail', slug=p.slug) }}">{% if p.image_filename %}<img src="{{ url_for('static', filename='uploads/products/' + p.image_filename) }}" class="thumb" alt="{{ p.name }}" loading="lazy">{% else %}<div class="placeholder">✧<span>Фото незабаром</span></div>{% endif %}</a>
+  <div class="product-card-content"><div class="eyebrow">{{ p.category.name if p.category else 'КАТАЛОГ' }}</div><h2><a href="{{ url_for('products.detail', slug=p.slug) }}">{{ p.name }}</a></h2><div class="product-stock {% if p.stock > 0 %}available{% else %}unavailable{% endif %}">{{ '● В наявності' if p.stock > 0 else '○ Немає в наявності' }}</div><div class="price">{{ "%.2f"|format(p.price) }} ₴</div></div>
+  <div class="card-actions">{% if p.stock > 0 %}<button class="button success small" type="button" onclick="addToCartAjax({{ p.id }})">До кошика <span>↗</span></button>{% else %}<button class="button secondary small" disabled>Немає в наявності</button>{% endif %}
+  {% if current_user.is_authenticated %}<form method="POST" action="{{ url_for('wishlist.toggle', product_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button secondary small" aria-label="Додати в обране">{% if p.id in wishlist_ids %}♥{% else %}♡{% endif %}</button></form>{% else %}<a class="button secondary small" href="{{ url_for('auth.login') }}" aria-label="Увійти для додавання в обране">♡</a>{% endif %}</div>
+</article>{% endfor %}</div>
+{% if pagination.pages > 1 %}<nav class="pagination" aria-label="Сторінки каталогу">{% if pagination.has_prev %}<a href="{{ url_for('products.catalog', page=pagination.prev_num, q=q, category=current_cat, sort=sort, availability=availability, min_price=min_price, max_price=max_price) }}" aria-label="Попередня сторінка">←</a>{% endif %}{% for num in pagination.iter_pages() %}{% if num %}<a class="{% if num == pagination.page %}active{% endif %}" href="{{ url_for('products.catalog', page=num, q=q, category=current_cat, sort=sort, availability=availability, min_price=min_price, max_price=max_price) }}">{{ num }}</a>{% else %}<span>…</span>{% endif %}{% endfor %}{% if pagination.has_next %}<a href="{{ url_for('products.catalog', page=pagination.next_num, q=q, category=current_cat, sort=sort, availability=availability, min_price=min_price, max_price=max_price) }}" aria-label="Наступна сторінка">→</a>{% endif %}</nav>{% endif %}
+{% else %}<div class="panel empty-state"><div>⌕</div><h2>Нічого не знайдено</h2><p class="muted">Спробуйте змінити запит або параметри фільтрації.</p><a class="button secondary" href="{{ url_for('products.catalog') }}">Показати всі товари</a></div>{% endif %}
 {% endblock %}

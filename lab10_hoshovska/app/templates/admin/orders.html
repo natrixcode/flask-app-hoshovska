@@ -1,28 +1,5 @@
-{% extends "base.html" %}{% block title %}Замовлення{% endblock %}{% block content %}
-<h1>Замовлення</h1>
-<table class="table">
-  <thead><tr><th>#</th><th>Клієнт</th><th>Сума</th><th>Дата</th><th>Статус</th><th>Дія</th></tr></thead>
-  <tbody>
-  {% for o in orders %}
-  <tr>
-    <td>{{ o.id }}</td>
-    <td>{{ o.user.username }}</td>
-    <td>{{ "%.2f"|format(o.total) }} ₴</td>
-    <td>{{ o.created_at.strftime('%Y-%m-%d') }}</td>
-    <td><span class="badge">{{ o.status }}</span></td>
-    <td>
-      <form method="POST" action="{{ url_for('admin.order_status', oid=o.id) }}" style="display:flex;gap:4px">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <select name="status" class="control" style="padding:6px;width:auto">
-          {% for s in ['new','paid','shipped','done','cancelled'] %}
-            <option value="{{ s }}" {% if o.status==s %}selected{% endif %}>{{ s }}</option>
-          {% endfor %}
-        </select>
-        <button class="button small">OK</button>
-      </form>
-    </td>
-  </tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% endblock %}
+{% extends "base.html" %}{% block title %}Замовлення · Адмінка{% endblock %}{% block content %}
+<section class="admin-shell"><div class="admin-heading"><div><div class="eyebrow">SHOP / SALES</div><h1>Замовлення</h1><p>Контроль статусів, складу та історії покупок.</p></div><a class="button secondary" href="{{ url_for('admin.export_report') }}">Експорт CSV</a></div>
+<nav class="admin-nav"><a href="{{ url_for('admin.dashboard') }}">Огляд</a><a href="{{ url_for('admin.products') }}">Товари</a><a href="{{ url_for('admin.categories') }}">Категорії</a><a class="active" href="{{ url_for('admin.orders') }}">Замовлення</a><a href="{{ url_for('admin.users') }}">Користувачі</a><a href="{{ url_for('admin.review_moderation') }}">Відгуки</a></nav>
+<form class="admin-filters"><input class="control" name="q" value="{{ q }}" placeholder="Пошук за №, клієнтом або email"><select class="control" name="status"><option value="">Усі статуси</option>{% for s,l in status_labels.items() %}<option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="button">Знайти</button><a class="button secondary" href="{{ url_for('admin.orders') }}">Скинути</a></form>
+<section class="admin-panel"><div class="admin-table-wrap"><table class="table admin-table"><thead><tr><th>№</th><th>Клієнт</th><th>Сума</th><th>Дата</th><th>Статус</th><th>Змінити</th><th></th></tr></thead><tbody>{% for o in orders %}<tr><td><b>#{{ o.id }}</b></td><td>{{ o.user.username }}<small class="admin-cell-sub">{{ o.user.email }}</small></td><td>{{ "%.2f"|format(o.total) }} ₴</td><td>{{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</td><td><span class="admin-status status-{{ o.status }}">{{ status_labels.get(o.status,o.status) }}</span></td><td><form class="admin-status-form" method="POST" action="{{ url_for('admin.order_status',oid=o.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select class="control" name="status">{% for s,l in status_labels.items() %}<option value="{{ s }}" {% if o.status==s %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="button small">Зберегти</button></form></td><td><a href="{{ url_for('admin.order_detail',oid=o.id) }}">Деталі →</a></td></tr>{% else %}<tr><td colspan="7">Замовлень не знайдено.</td></tr>{% endfor %}</tbody></table></div></section><p class="admin-footnote">Скасування повертає товар на склад. Повторне відкриття перевіряє залишки.</p></section>{% endblock %}

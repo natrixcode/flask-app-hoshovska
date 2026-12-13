@@ -1,43 +1,35 @@
 async function addToCartAjax(productId) {
   try {
-    const res = await fetch(`/cart/ajax/add/${productId}`, {
-      method: 'POST',
-      headers: {
-        'X-Requested-With': 'XMLHttpRequest',
-        'X-CSRFToken': getCsrfToken()
-      }
+    const response = await fetch(`/cart/ajax/add/${productId}`, {
+      method: 'POST', credentials: 'same-origin',
+      headers: {'X-Requested-With':'XMLHttpRequest','Accept':'application/json','X-CSRFToken':getCsrfToken()}
     });
-    if (res.status === 401) {
-      alert('Увійдіть у систему');
-      window.location.href = '/auth/login';
+    if (response.status === 401) {
+      const payload = await response.json().catch(() => ({}));
+      window.location.assign(payload.login_url || `/auth/login?next=${encodeURIComponent(window.location.pathname)}`);
       return;
     }
-    const data = await res.json();
-    if (data.ok) {
-      const el = document.getElementById('cart-count');
-      if (el) el.textContent = data.cart_count;
-      showToast(`✓ ${data.product} додано до кошика`);
-    } else {
-      alert(data.error || 'Помилка');
-    }
-  } catch (e) {
-    console.error(e);
-    alert('Помилка мережі');
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) { showToast(data.message || data.error || 'Не вдалося додати товар.', true); return; }
+    const count = document.getElementById('cart-count');
+    if (count) count.textContent = data.cart_count;
+    showToast(`✓ ${data.product || 'Товар'} додано до кошика`);
+  } catch (error) {
+    console.error('Cart request failed:', error);
+    showToast('Не вдалося зв’язатися із сервером. Перевірте підключення.', true);
   }
 }
-
 function getCsrfToken() {
   const input = document.querySelector('input[name="csrf_token"]');
   if (input) return input.value;
   const meta = document.querySelector('meta[name="csrf-token"]');
-  if (meta) return meta.content;
-  return '';
+  return meta ? meta.content : '';
 }
-
-function showToast(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  div.style.cssText = 'position:fixed;top:20px;right:20px;padding:12px 20px;background:#28a745;color:white;border-radius:6px;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.3);transition:opacity .3s';
-  document.body.appendChild(div);
-  setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 300); }, 2000);
+function showToast(message, isError = false) {
+  const toast = document.createElement('div');
+  toast.className = `toast${isError ? ' toast-error' : ''}`;
+  toast.setAttribute('role', 'status'); toast.textContent = message;
+  document.body.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add('toast-visible'));
+  setTimeout(() => { toast.classList.remove('toast-visible'); setTimeout(() => toast.remove(), 250); }, 2600);
 }

@@ -12,8 +12,9 @@
   <div>
     <div class="eyebrow">{{ product.category.name if product.category else 'Без категорії' }}</div>
     <h1>{{ product.name }}</h1>
-    {% set avg = (product.reviews|sum(attribute='rating') / product.reviews|length) if product.reviews else 0 %}
-    <p class="stars">⭐ {{ "%.1f"|format(avg) }} / 5 <small class="muted">({{ product.reviews|length }} відгуків)</small></p>
+    {% set approved_reviews = product.reviews|selectattr("moderation_status", "equalto", "approved")|list %}
+    {% set avg = (approved_reviews|sum(attribute="rating") / approved_reviews|length) if approved_reviews else 0 %}
+    <p class="stars">⭐ {{ "%.1f"|format(avg) }} / 5 <small class="muted">({{ approved_reviews|length }} відгуків)</small></p>
     <div class="price">{{ "%.2f"|format(product.price) }} ₴</div>
     <p class="muted">На складі: {{ product.stock }}</p>
     <div class="description">{{ product.description_html|safe }}</div>
@@ -26,35 +27,29 @@
   </div>
 </div>
 
-<section class="panel" style="margin-top:32px">
-  <h2>Відгуки ({{ product.reviews|length }})</h2>
-  {% for r in product.reviews %}
-  <div class="review">
-    <strong>{{ r.user.username }}</strong>
-    <span class="stars">{{ "⭐" * r.rating }}</span>
-    <div>{{ r.text }}</div>
-    <small class="muted">{{ r.created_at.strftime('%Y-%m-%d') }}</small>
-  </div>
-  {% else %}
-  <p class="muted">Ще немає відгуків. Будьте першим!</p>
-  {% endfor %}
+<section class="panel" id="reviews" style="margin-top:32px">
+  <h2>Відгуки ({{ approved_reviews|length }})</h2>
+  {% for r in approved_reviews %}
+  <div class="review"><strong>{{ r.user.username }}</strong>
+    <span class="stars">{{ "⭐" * r.rating }}</span><div>{{ r.text }}</div>
+    <small class="muted">{{ r.created_at.strftime('%d.%m.%Y') }}</small></div>
+  {% else %}<p class="muted">Поки що немає опублікованих відгуків. Будьте першим!</p>{% endfor %}
+  {% if current_user.is_authenticated %}
+    {% set my_review = product.reviews|selectattr("user_id", "equalto", current_user.id)|first %}
+    {% if my_review and my_review.moderation_status != "approved" %}
+    <div class="review review-moderation-own">
+      <div class="review-own-head"><strong>Ваш відгук</strong>
+        <span class="review-state {{ 'review-state-pending' if my_review.moderation_status == 'pending' else 'review-state-rejected' }}">{{ 'Очікує модерації' if my_review.moderation_status == 'pending' else 'Не опубліковано' }}</span></div>
+      <span class="stars">{{ "⭐" * my_review.rating }}</span><div>{{ my_review.text }}</div>
+      <small class="muted">Цей відгук бачите лише ви. Після схвалення він з’явиться на сторінці товару.</small>
+    </div>{% endif %}{% endif %}
 
   {% if current_user.is_authenticated %}
-  <form method="POST" action="{{ url_for('products.add_review', slug=product.slug) }}" style="margin-top:18px">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="field">
-      <label>Оцінка</label>
-      <select name="rating" class="control">
-        {% for i in range(5, 0, -1) %}
-          <option value="{{ i }}">{{ i }} ⭐</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="field">
-      <label>Ваш відгук</label>
-      <textarea name="text" class="control" rows="3" placeholder="Поділіться враженнями..." required></textarea>
-    </div>
-    <button class="button">Надіслати відгук</button>
+  <form method="POST" action="{{ url_for('products.add_review', slug=product.slug) }}" class="review-form" style="margin-top:18px">
+    {{ review_form.hidden_tag() }}
+    <div class="field">{{ review_form.rating.label }}{{ review_form.rating(class="control") }}</div>
+    <div class="field">{{ review_form.text.label }}{{ review_form.text(class="control", rows=3, placeholder="Поділіться враженнями...") }}{% for error in review_form.text.errors %}<small class="form-error">{{ error }}</small>{% endfor %}</div>
+    <button class="button" type="submit">Надіслати на модерацію</button>
   </form>
   {% else %}
   <p class="muted"><a href="{{ url_for('auth.login') }}">Увійдіть</a>, щоб залишити відгук.</p>

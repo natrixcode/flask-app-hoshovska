@@ -1,16 +1,13 @@
-{% extends "base.html" %}{% block title %}Адмінка{% endblock %}{% block content %}
-<div class="heading">
-  <div><div class="eyebrow">Адміністрування</div><h1>Панель керування</h1></div>
-</div>
-<div class="stats">
-  <div class="stat"><h3>Товари</h3><div class="price">{{ stats.products }}</div></div>
-  <div class="stat"><h3>Замовлення</h3><div class="price">{{ stats.orders }}</div></div>
-  <div class="stat"><h3>Користувачі</h3><div class="price">{{ stats.users }}</div></div>
-  <div class="stat"><h3>Категорії</h3><div class="price">{{ stats.categories }}</div></div>
-</div>
-<div class="actions">
-  <a href="{{ url_for('admin.products') }}" class="button">Товари</a>
-  <a href="{{ url_for('admin.categories') }}" class="button secondary">Категорії</a>
-  <a href="{{ url_for('admin.orders') }}" class="button secondary">Замовлення</a>
-</div>
-{% endblock %}
+{% extends "base.html" %}{% block title %}Адмінпанель · Shop{% endblock %}{% block content %}
+<section class="admin-shell">
+<div class="admin-heading"><div><div class="eyebrow">SHOP / CONTROL CENTER</div><h1>Панель керування</h1><p>Огляд магазину та швидкий доступ до операцій.</p></div><div class="admin-heading-actions"><a class="button secondary" href="{{ url_for('admin.export_report') }}">↓ Експорт CSV</a><button class="button" onclick="window.print()">Друкувати звіт</button></div></div>
+<nav class="admin-nav"><a class="active" href="{{ url_for('admin.dashboard') }}">Огляд</a><a href="{{ url_for('admin.products') }}">Товари</a><a href="{{ url_for('admin.categories') }}">Категорії</a><a href="{{ url_for('admin.orders') }}">Замовлення</a><a href="{{ url_for('admin.users') }}">Користувачі</a><a href="{{ url_for('admin.review_moderation') }}">Відгуки</a></nav>
+<div class="admin-kpis">
+<article class="admin-kpi"><span>Загальна виручка*</span><strong>{{ "%.2f"|format(stats.revenue) }} ₴</strong><small>Оплачені, відправлені, виконані</small></article>
+<article class="admin-kpi"><span>Виручка за місяць*</span><strong>{{ "%.2f"|format(stats.month_revenue) }} ₴</strong><small>Поточний місяць</small></article>
+<article class="admin-kpi"><span>Замовлення</span><strong>{{ stats.orders }}</strong><small>{{ stats.new_orders }} очікують обробки</small></article>
+<article class="admin-kpi"><span>Користувачі</span><strong>{{ stats.users }}</strong><small>{{ stats.active_users }} активних акаунтів</small></article></div>
+<div class="admin-grid"><section class="admin-panel"><div class="admin-panel-head"><div><h2>Динаміка продажів</h2><p>Сума замовлень за останні 7 днів</p></div><span class="admin-chip">7 днів</span></div><div class="admin-chart">{% for d in daily %}<div class="admin-chart-col"><strong>{{ "%.0f"|format(d.value) }} ₴</strong><div class="admin-chart-track"><i style="height:{{ d.height }}%"></i></div><small>{{ d.label }}</small></div>{% endfor %}</div><p class="admin-footnote">* Враховуються оплачені, відправлені та виконані замовлення.</p></section>
+<section class="admin-panel admin-shortcuts"><div class="admin-panel-head"><div><h2>Швидкі дії</h2><p>Керування магазином</p></div></div><a href="{{ url_for('admin.product_new') }}"><span>＋</span><div><b>Додати товар</b><small>Створити позицію каталогу</small></div></a><a href="{{ url_for('admin.orders',status='new') }}"><span>◷</span><div><b>Нові замовлення</b><small>{{ stats.new_orders }} очікують обробки</small></div></a><a href="{{ url_for('admin.users') }}"><span>♙</span><div><b>Користувачі</b><small>Профілі, ролі та доступ</small></div></a></section></div>
+<section class="admin-panel admin-recent"><div class="admin-panel-head"><div><h2>Останні замовлення</h2><p>Нещодавня активність магазину</p></div><a href="{{ url_for('admin.orders') }}">Усі замовлення →</a></div><div class="admin-table-wrap"><table class="table admin-table"><thead><tr><th>№</th><th>Клієнт</th><th>Дата</th><th>Сума</th><th>Статус</th><th></th></tr></thead><tbody>{% for o in recent_orders %}<tr><td>#{{ o.id }}</td><td>{{ o.user.username }}</td><td>{{ o.created_at.strftime('%d.%m.%Y') }}</td><td>{{ "%.2f"|format(o.total) }} ₴</td><td><span class="admin-status status-{{ o.status }}">{{ {'new':'Нове','paid':'Оплачене','shipped':'Відправлене','done':'Виконане','cancelled':'Скасоване'}.get(o.status,o.status) }}</span></td><td><a href="{{ url_for('admin.order_detail',oid=o.id) }}">Деталі →</a></td></tr>{% else %}<tr><td colspan="6">Замовлень поки немає.</td></tr>{% endfor %}</tbody></table></div></section>
+<p class="admin-inventory">Каталог: {{ stats.active_products }} активних із {{ stats.products }} · {{ stats.categories }} категорій · {{ stats.cancelled_orders }} скасованих.</p></section>{% endblock %}

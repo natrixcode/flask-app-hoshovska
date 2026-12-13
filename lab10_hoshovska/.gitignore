@@ -11,3 +11,16 @@ app/static/uploads/products/*
 *.zip
 lab8_hoshovska/backups/
 *.backup_*
+
+# Резервні копії
+_backup*/
+*.bak
+*.bak2
+
+# Локальні файли
+.env
+.venv/
+instance/
+__pycache__/
+.pytest_cache/
+*.pyc

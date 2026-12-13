@@ -26,11 +26,11 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         u = User.query.filter_by(email=form.email.data).first()
-        if u and u.check_password(form.password.data):
+        if u and u.is_active and u.check_password(form.password.data):
             login_user(u); flash(f"Вітаємо, {u.username}!", "success")
             nxt = request.args.get("next")
             return redirect(nxt or url_for("products.catalog"))
-        flash("Невірний email або пароль", "danger")
+        flash("Невірний email або пароль.", "danger")
     return render_template("auth/login.html", form=form)
 
 @auth_bp.route("/logout")

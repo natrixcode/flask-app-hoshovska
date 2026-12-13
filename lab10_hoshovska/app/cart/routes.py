@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify, abort
 from flask_login import login_required, current_user
 from ..extensions import db
 from ..models import Cart, CartItem, Product
@@ -26,6 +26,9 @@ def add(product_id):
     cart = get_or_create_cart(current_user)
     item = CartItem.query.filter_by(cart_id=cart.id, product_id=product.id).first()
     if item:
+        if item.quantity >= product.stock:
+            flash("У кошику вже максимальна доступна кількість цього товару.", "warning")
+            return redirect(request.referrer or url_for("products.catalog"))
         item.quantity += 1
     else:
         item = CartItem(cart_id=cart.id, product_id=product.id, quantity=1)
@@ -42,6 +45,9 @@ def update(item_id):
     qty = request.form.get("quantity", type=int) or 1
     if qty <= 0:
         db.session.delete(item)
+    elif qty > item.product.stock:
+        flash(f"Доступно лише {item.product.stock} шт.", "warning")
+        return redirect(url_for("cart.view"))
     else:
         item.quantity = qty
     db.session.commit()
@@ -66,7 +72,10 @@ def ajax_add(product_id):
         return jsonify({"ok": False, "error": "Немає на складі"}), 400
     cart = get_or_create_cart(current_user)
     item = CartItem.query.filter_by(cart_id=cart.id, product_id=product.id).first()
-    if item: item.quantity += 1
+    if item:
+        if item.quantity >= product.stock:
+            return jsonify({"ok": False, "error": "Досягнуто максимальної кількості на складі"}), 400
+        item.quantity += 1
     else: db.session.add(CartItem(cart_id=cart.id, product_id=product.id, quantity=1))
     db.session.commit()
     total_qty = sum(i.quantity for i in cart.items)

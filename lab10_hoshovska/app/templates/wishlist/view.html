@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Обране{% endblock %}{% block content %}
+<div class="heading"><div><div class="eyebrow">ВАШІ ВПОДОБАННЯ</div><h1>Обране</h1></div></div>
+{% if items %}
+<div class="grid wishlist-grid">
+{% for w in items %}
+<article class="card wishlist-card">
+  <a class="wishlist-image" href="{{ url_for('products.detail', slug=w.product.slug) }}">
+  {% if w.product.image_filename %}<img src="{{ url_for('static', filename='uploads/products/' + w.product.image_filename) }}" class="thumb" alt="{{ w.product.name }}" loading="lazy">
+  {% else %}<div class="placeholder">✧<span>Немає фото</span></div>{% endif %}</a>
+  <div class="wishlist-content">
+    <h2><a href="{{ url_for('products.detail', slug=w.product.slug) }}">{{ w.product.name }}</a></h2>
+    <div class="price">{{ "%.2f"|format(w.product.price) }} ₴</div>
+    <div class="wishlist-actions">
+      <a class="button secondary small" href="{{ url_for('products.detail', slug=w.product.slug) }}">Переглянути</a>
+      <form method="POST" action="{{ url_for('wishlist.toggle', product_id=w.product.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button danger small" type="submit">Видалити</button>
+      </form>
+    </div>
+  </div>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<div class="panel empty-state"><div>♡</div><h2 class="muted">У вас поки немає обраних товарів</h2><a href="{{ url_for('products.catalog') }}" class="button">Перейти до каталогу</a></div>
+{% endif %}{% endblock %}
