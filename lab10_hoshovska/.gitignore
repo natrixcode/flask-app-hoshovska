@@ -6,3 +6,8 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 app/static/uploads/products/*
+
+# Забороняємо комітити архіви та бекапи
+*.zip
+lab8_hoshovska/backups/
+*.backup_*
