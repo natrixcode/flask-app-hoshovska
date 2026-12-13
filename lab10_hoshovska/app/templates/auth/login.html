@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Вхід{% endblock %}{% block content %}
+<div class="panel narrow">
+  <h1>Вхід</h1>
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="field">
+      {{ form.email.label }}{{ form.email(class="control", type="email") }}
+      {% for e in form.email.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="field">
+      {{ form.password.label }}{{ form.password(class="control") }}
+      {% for e in form.password.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+    </div>
+    <button class="button full">Увійти</button>
+  </form>
+  <p class="muted" style="margin-top:16px">Немає акаунту? <a href="{{ url_for('auth.register') }}">Зареєструватися</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% block title %}Каталог{% endblock %}{% block content %}
+<div class="heading">
+  <div>
+    <div class="eyebrow">Каталог</div>
+    <h1>Товари магазину</h1>
+  </div>
+</div>
+
+<form method="GET" class="search-row">
+  <input name="q" value="{{ q }}" class="control" placeholder="Пошук товарів...">
+  <select name="category" class="control">
+    <option value="">Усі категорії</option>
+    {% for c in categories %}
+      <option value="{{ c.slug }}" {% if c.slug == current_cat %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="sort" class="control">
+    <option value="new" {% if sort == 'new' %}selected{% endif %}>Нові</option>
+    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Дешевші</option>
+    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Дорожчі</option>
+  </select>
+  <button class="button">Фільтр</button>
+</form>
+
+{% if products %}
+<div class="grid">
+  {% for p in products %}
+  <article class="card">
+    {% if p.image_filename %}
+      <img src="{{ url_for('static', filename='uploads/products/' + p.image_filename) }}" class="thumb" alt="{{ p.name }}">
+    {% else %}
+      <div class="placeholder">Немає фото</div>
+    {% endif %}
+    <h2><a href="{{ url_for('products.detail', slug=p.slug) }}">{{ p.name }}</a></h2>
+    <div class="price">{{ "%.2f"|format(p.price) }} ₴</div>
+    <div class="card-actions">
+      <button class="button success small" onclick="addToCartAjax({{ p.id }})">До кошика</button>
+      <form method="POST" action="{{ url_for('wishlist.toggle', product_id=p.id) }}">
+        <button class="button secondary small">{% if p.id in wishlist_ids %}❤{% else %}♡{% endif %}</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+{% if pagination.pages > 1 %}
+<ul class="pagination">
+  {% for num in pagination.iter_pages() %}
+    {% if num %}
+      <li class="{% if num == pagination.page %}active{% endif %}">
+        <a href="?page={{ num }}&q={{ q }}&category={{ current_cat or '' }}&sort={{ sort }}">{{ num }}</a>
+      </li>
+    {% else %}
+      <li class="disabled"><span>…</span></li>
+    {% endif %}
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% else %}
+<div class="panel" style="text-align:center">
+  <p class="muted">Товарів не знайдено.</p>
+</div>
+{% endif %}
+{% endblock %}

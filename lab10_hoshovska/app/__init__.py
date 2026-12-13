@@ -1,74 +1,48 @@
-from pathlib import Path
-from dotenv import load_dotenv
-
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
-
 import os
-from flask import Flask, redirect, render_template, url_for
-from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
-from flask_bcrypt import Bcrypt
-from flask_login import LoginManager
-from flask_wtf.csrf import CSRFProtect
-from sqlalchemy.orm import DeclarativeBase
+from flask import Flask
+from dotenv import load_dotenv
+from .extensions import db, migrate, login_manager, mail, ckeditor
 
+load_dotenv()
 
-class Base(DeclarativeBase):
-    pass
-
-
-db = SQLAlchemy(model_class=Base)
-migrate = Migrate()
-bcrypt = Bcrypt()
-login_manager = LoginManager()
-csrf = CSRFProtect()
-
-
-def create_app(config_name=None):
+def create_app(config_object="config.Config"):
     app = Flask(__name__)
-    from app.config import CONFIGS
+    app.config.from_object(config_object)
+    app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "static", "uploads", "products")
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
-    name = config_name or os.getenv("FLASK_CONFIG", "development")
-    if name not in CONFIGS:
-        raise ValueError(f"Unknown configuration: {name}")
-    app.config.from_object(CONFIGS[name])
-    if name == "production" and not app.config["SECRET_KEY"]:
-        raise RuntimeError("SECRET_KEY is required in production")
-    db.init_app(app)
-    bcrypt.init_app(app)
-    login_manager.init_app(app)
-    login_manager.login_view = "users.login"
-    login_manager.login_message = "Для доступу до сторінки увійдіть у систему."
-    login_manager.login_message_category = "warning"
-    from app.users.models import User
-    from app.posts.models import Post, Tag
+    db.init_app(app); migrate.init_app(app, db); login_manager.init_app(app)
+    mail.init_app(app); ckeditor.init_app(app)
 
-    migrate.init_app(app, db)
-    csrf.init_app(app)
-    from app.posts import post_bp
+    from .main.routes import main_bp
+    from .auth.routes import auth_bp
+    from .products.routes import products_bp
+    from .cart.routes import cart_bp
+    from .orders.routes import orders_bp
+    from .admin_panel.routes import admin_bp
+    from .api.routes import api_bp
+    from .wishlist.routes import wishlist_bp
 
-    app.register_blueprint(post_bp)
+    app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp, url_prefix="/auth")
+    app.register_blueprint(products_bp, url_prefix="/products")
+    app.register_blueprint(cart_bp, url_prefix="/cart")
+    app.register_blueprint(orders_bp, url_prefix="/orders")
+    app.register_blueprint(admin_bp, url_prefix="/admin")
+    app.register_blueprint(api_bp, url_prefix="/api")
+    app.register_blueprint(wishlist_bp, url_prefix="/wishlist")
 
-    from app.users.routes import users_bp
-    app.register_blueprint(users_bp)
-
-    @app.route("/")
-    def home():
-        return redirect(url_for("posts.all_posts"))
-
-    @app.errorhandler(404)
-    def not_found(error):
-        return render_template("404.html"), 404
-
+    @app.context_processor
+    def inject_globals():
+        from flask_login import current_user
+        from .models import Cart
+        count = 0
+        if current_user.is_authenticated:
+            cart = Cart.query.filter_by(user_id=current_user.id).first()
+            if cart: count = sum(i.quantity for i in cart.items)
+        wishlist_ids = []
+        if current_user.is_authenticated:
+            from .models import Wishlist
+            wishlist_ids = [w.product_id for w in Wishlist.query.filter_by(user_id=current_user.id).all()]
+        return {"cart_count": count, "wishlist_ids": wishlist_ids}
     return app
-
-
-
-@login_manager.user_loader
-def load_user(user_id):
-    from app.users.models import User
-
-    try:
-        return db.session.get(User, int(user_id))
-    except (TypeError, ValueError):
-        return None

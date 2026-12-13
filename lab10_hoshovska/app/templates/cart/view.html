@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}Кошик{% endblock %}{% block content %}
+<h1>Кошик</h1>
+{% if cart.items %}
+<table class="table">
+  <thead><tr><th>Товар</th><th>Ціна</th><th>Кількість</th><th>Сума</th><th></th></tr></thead>
+  <tbody>
+  {% for item in cart.items %}
+  <tr>
+    <td><a href="{{ url_for('products.detail', slug=item.product.slug) }}">{{ item.product.name }}</a></td>
+    <td>{{ "%.2f"|format(item.product.price) }} ₴</td>
+    <td>
+      <form method="POST" action="{{ url_for('cart.update', item_id=item.id) }}" style="display:flex;gap:4px;align-items:center">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="number" name="quantity" value="{{ item.quantity }}" min="0" class="control" style="width:80px">
+        <button class="button small secondary">OK</button>
+      </form>
+    </td>
+    <td>{{ "%.2f"|format(item.product.price * item.quantity) }} ₴</td>
+    <td>
+      <form method="POST" action="{{ url_for('cart.remove', item_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button small danger">×</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div class="actions" style="justify-content:flex-end">
+  <div class="price">Разом: {{ "%.2f"|format(total) }} ₴</div>
+  <a href="{{ url_for('orders.checkout') }}" class="button success">Оформити замовлення</a>
+</div>
+{% else %}
+<div class="panel" style="text-align:center">
+  <p class="muted">Кошик порожній.</p>
+  <a href="{{ url_for('products.catalog') }}" class="button">Перейти до каталогу</a>
+</div>
+{% endif %}
+{% endblock %}

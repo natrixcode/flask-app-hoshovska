@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}{% block content %}
+<h1>{{ title }}</h1>
+<div class="panel">
+<form method="POST" enctype="multipart/form-data">
+  {{ form.hidden_tag() }}
+  <div class="field">{{ form.name.label }}{{ form.name(class="control") }}
+    {% for e in form.name.errors %}<div class="errors">{{ e }}</div>{% endfor %}</div>
+  <div class="field">{{ form.slug.label }}{{ form.slug(class="control") }}
+    {% for e in form.slug.errors %}<div class="errors">{{ e }}</div>{% endfor %}</div>
+  <div class="field">{{ form.description_html.label }}{{ form.description_html(class="control") }}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+    <div class="field">{{ form.price.label }}{{ form.price(class="control") }}</div>
+    <div class="field">{{ form.stock.label }}{{ form.stock(class="control") }}</div>
+    <div class="field">{{ form.category_id.label }}{{ form.category_id(class="control") }}</div>
+  </div>
+  <div class="field">{{ form.image.label }}{{ form.image(class="control") }}</div>
+  <div class="field" style="display:flex;gap:8px;align-items:center">
+    {{ form.is_active() }} {{ form.is_active.label }}
+  </div>
+  <div class="actions">
+    <button class="button">{{ form.submit.label.text }}</button>
+    <a href="{{ url_for('admin.products') }}" class="button secondary">Скасувати</a>
+  </div>
+</form>
+</div>
+{% endblock %}

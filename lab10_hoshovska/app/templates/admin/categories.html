@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Категорії{% endblock %}{% block content %}
+<h1>Категорії</h1>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+  <div class="panel">
+    <h2>Додати категорію</h2>
+    <form method="POST">
+      {{ form.hidden_tag() }}
+      <div class="field">{{ form.name.label }}{{ form.name(class="control") }}</div>
+      <div class="field">{{ form.slug.label }}{{ form.slug(class="control") }}</div>
+      <button class="button">Додати</button>
+    </form>
+  </div>
+  <div>
+    <table class="table">
+      {% for c in categories %}
+      <tr>
+        <td>{{ c.name }}</td>
+        <td><code>{{ c.slug }}</code></td>
+        <td>
+          <form method="POST" action="{{ url_for('admin.category_delete', cid=c.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button small danger" onclick="return confirm('Видалити?')">×</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

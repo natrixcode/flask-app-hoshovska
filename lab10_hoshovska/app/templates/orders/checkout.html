@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Оформлення{% endblock %}{% block content %}
+<h1>Оформлення замовлення</h1>
+<div class="panel narrow">
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="field">
+      {{ form.address.label }}
+      {{ form.address(class="control", rows=3) }}
+      {% for e in form.address.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="field">
+      {{ form.phone.label }}
+      {{ form.phone(class="control", placeholder="+380...") }}
+      {% for e in form.phone.errors %}<div class="errors">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="price" style="margin:18px 0">До сплати: {{ "%.2f"|format(total) }} ₴</div>
+    <button class="button success full">Підтвердити замовлення</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Адмінка{% endblock %}{% block content %}
+<div class="heading">
+  <div><div class="eyebrow">Адміністрування</div><h1>Панель керування</h1></div>
+</div>
+<div class="stats">
+  <div class="stat"><h3>Товари</h3><div class="price">{{ stats.products }}</div></div>
+  <div class="stat"><h3>Замовлення</h3><div class="price">{{ stats.orders }}</div></div>
+  <div class="stat"><h3>Користувачі</h3><div class="price">{{ stats.users }}</div></div>
+  <div class="stat"><h3>Категорії</h3><div class="price">{{ stats.categories }}</div></div>
+</div>
+<div class="actions">
+  <a href="{{ url_for('admin.products') }}" class="button">Товари</a>
+  <a href="{{ url_for('admin.categories') }}" class="button secondary">Категорії</a>
+  <a href="{{ url_for('admin.orders') }}" class="button secondary">Замовлення</a>
+</div>
+{% endblock %}

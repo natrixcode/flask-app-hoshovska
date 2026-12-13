@@ -1,13 +1,19 @@
 import os
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent
-
+from dotenv import load_dotenv
+load_dotenv()
 
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-this-secret")
-    MAX_CONTENT_LENGTH = 2 * 1024 * 1024  # 2 MB per request
-    DATA_PATH = str(BASE_DIR / "data" / "products.json")
-    CONTACT_LOG = str(BASE_DIR / "logs" / "contacts.log")
-    UPLOAD_FOLDER = str(BASE_DIR / "app" / "products" / "static" / "uploads")
+    SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret")
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///shop.db")
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
     WTF_CSRF_ENABLED = True
+    MAIL_SERVER = os.getenv("MAIL_SERVER", "localhost")
+    MAIL_PORT = int(os.getenv("MAIL_PORT", 25))
+    MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "false").lower() == "true"
+    MAIL_USERNAME = os.getenv("MAIL_USERNAME")
+    MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
+    MAIL_DEFAULT_SENDER = os.getenv("MAIL_USERNAME", "noreply@shop.local")
+    CKEDITOR_SERVE_LOCAL = True
+    PRODUCTS_PER_PAGE = 9
+    MAX_CONTENT_LENGTH = 5 * 1024 * 1024
+    ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}

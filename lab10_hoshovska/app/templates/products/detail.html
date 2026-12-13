@@ -1,0 +1,82 @@
+{% extends "base.html" %}{% block title %}{{ product.name }}{% endblock %}{% block content %}
+<a href="{{ url_for('products.catalog') }}">← До каталогу</a>
+
+<div class="detail">
+  <div>
+    {% if product.image_filename %}
+      <img src="{{ url_for('static', filename='uploads/products/' + product.image_filename) }}" class="detail-image" alt="{{ product.name }}">
+    {% else %}
+      <div class="detail-image placeholder">Немає фото</div>
+    {% endif %}
+  </div>
+  <div>
+    <div class="eyebrow">{{ product.category.name if product.category else 'Без категорії' }}</div>
+    <h1>{{ product.name }}</h1>
+    {% set avg = (product.reviews|sum(attribute='rating') / product.reviews|length) if product.reviews else 0 %}
+    <p class="stars">⭐ {{ "%.1f"|format(avg) }} / 5 <small class="muted">({{ product.reviews|length }} відгуків)</small></p>
+    <div class="price">{{ "%.2f"|format(product.price) }} ₴</div>
+    <p class="muted">На складі: {{ product.stock }}</p>
+    <div class="description">{{ product.description_html|safe }}</div>
+    <div class="actions">
+      <button class="button success" onclick="addToCartAjax({{ product.id }})">До кошика</button>
+      <form method="POST" action="{{ url_for('wishlist.toggle', product_id=product.id) }}">
+        <button class="button secondary">{% if product.id in wishlist_ids %}❤ В обраному{% else %}♡ В обране{% endif %}</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<section class="panel" style="margin-top:32px">
+  <h2>Відгуки ({{ product.reviews|length }})</h2>
+  {% for r in product.reviews %}
+  <div class="review">
+    <strong>{{ r.user.username }}</strong>
+    <span class="stars">{{ "⭐" * r.rating }}</span>
+    <div>{{ r.text }}</div>
+    <small class="muted">{{ r.created_at.strftime('%Y-%m-%d') }}</small>
+  </div>
+  {% else %}
+  <p class="muted">Ще немає відгуків. Будьте першим!</p>
+  {% endfor %}
+
+  {% if current_user.is_authenticated %}
+  <form method="POST" action="{{ url_for('products.add_review', slug=product.slug) }}" style="margin-top:18px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label>Оцінка</label>
+      <select name="rating" class="control">
+        {% for i in range(5, 0, -1) %}
+          <option value="{{ i }}">{{ i }} ⭐</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Ваш відгук</label>
+      <textarea name="text" class="control" rows="3" placeholder="Поділіться враженнями..." required></textarea>
+    </div>
+    <button class="button">Надіслати відгук</button>
+  </form>
+  {% else %}
+  <p class="muted"><a href="{{ url_for('auth.login') }}">Увійдіть</a>, щоб залишити відгук.</p>
+  {% endif %}
+</section>
+
+{% if related %}
+<section style="margin-top:40px">
+  <h2>Схожі товари</h2>
+  <div class="grid">
+    {% for p in related %}
+    <article class="card">
+      {% if p.image_filename %}
+        <img src="{{ url_for('static', filename='uploads/products/' + p.image_filename) }}" class="thumb" alt="{{ p.name }}">
+      {% else %}
+        <div class="placeholder">Немає фото</div>
+      {% endif %}
+      <h2><a href="{{ url_for('products.detail', slug=p.slug) }}">{{ p.name }}</a></h2>
+      <div class="price">{{ "%.2f"|format(p.price) }} ₴</div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

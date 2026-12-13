@@ -5,10 +5,7 @@ body {
     margin: 0;
     background: #f6f7fb;
     color: #202b3b;
-    font:
-        16px/1.55 system-ui,
-        -apple-system,
-        sans-serif;
+    font: 16px/1.55 system-ui, -apple-system, sans-serif;
 }
 header {
     background: #fff;
@@ -113,6 +110,14 @@ small {
     background: #b7414a;
     border-color: #b7414a;
 }
+.button.success {
+    background: #17643d;
+    border-color: #17643d;
+}
+.button.small {
+    padding: 6px 12px;
+    font-size: 14px;
+}
 .full {
     width: 100%;
 }
@@ -174,6 +179,9 @@ small {
 }
 .card {
     padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 .card h2 {
     margin: 12px 0 0;
@@ -189,6 +197,8 @@ small {
     place-items: center;
     background: #edf1f7;
     color: #758095;
+    height: 180px;
+    border-radius: 10px;
 }
 .price {
     font-size: 23px;
@@ -211,6 +221,116 @@ small {
 .description {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+.card-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: auto;
+}
+.card-actions .button {
+    flex: 1;
+}
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #e5eefb;
+    color: #254c7b;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #e6e9f0;
+}
+.table th,
+.table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #eef1f6;
+}
+.table th {
+    background: #f6f8fc;
+    font-weight: 700;
+    font-size: 14px;
+    color: #4b5769;
+}
+.table tr:last-child td {
+    border-bottom: none;
+}
+.stars {
+    color: #d49b0a;
+    letter-spacing: 1px;
+}
+.pagination {
+    display: flex;
+    gap: 6px;
+    list-style: none;
+    padding: 0;
+    justify-content: center;
+    margin-top: 28px;
+}
+.pagination a,
+.pagination span {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #ccd4e1;
+    background: #fff;
+    color: #375f9c;
+}
+.pagination .active a {
+    background: #263c5b;
+    color: #fff;
+    border-color: #263c5b;
+}
+.pagination .disabled span {
+    color: #b0b8c5;
+}
+.search-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+.search-row .control {
+    flex: 1;
+    min-width: 150px;
+}
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+.stat {
+    background: #fff;
+    border: 1px solid #e6e9f0;
+    border-radius: 14px;
+    padding: 22px;
+}
+.stat h3 {
+    margin: 0;
+    font-size: 14px;
+    color: #758095;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.stat .price {
+    font-size: 32px;
+}
+.review {
+    border-bottom: 1px solid #eef1f6;
+    padding: 12px 0;
+}
+.review:last-child {
+    border-bottom: none;
 }
 @media (max-width: 650px) {
     nav,
